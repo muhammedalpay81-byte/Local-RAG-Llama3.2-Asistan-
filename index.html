@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İSTE YZ | Model Karşılaştırma</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* İSTE Renkleri ve Tema */
+        :root[data-theme="dark"] {
+            --bg-color: #111827; 
+            --panel-bg: #1f2937; 
+            --text-color: #f3f4f6;
+            --border-color: #374151;
+            --iste-red: #be123c; 
+            --iste-red-hover: #9f1239;
+            --muhammed-color: #10b981; 
+            --llama-color: #8b5cf6; 
+        }
+
+        :root[data-theme="light"] {
+            --bg-color: #f3f4f6;
+            --panel-bg: #ffffff;
+            --text-color: #111827;
+            --border-color: #d1d5db;
+            --iste-red: #be123c;
+            --iste-red-hover: #9f1239;
+            --muhammed-color: #059669;
+            --llama-color: #6d28d9;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; transition: background-color 0.3s, color 0.3s; }
+        body { background-color: var(--bg-color); color: var(--text-color); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sol Menü (Sidebar) */
+        .sidebar { width: 300px; background-color: var(--panel-bg); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        
+        /* Orijinal İSTE Başlığı */
+        .logo-area { background-color: var(--iste-red); padding: 25px 20px; text-align: center; color: white; border-bottom: 2px dashed #9f1239; }
+        .logo-area h1 { font-size: 28px; font-weight: 600; letter-spacing: 2px; }
+        .logo-area p { font-size: 11px; font-weight: 300; letter-spacing: 1px; opacity: 0.9; margin-top: 5px; }
+        
+        .sidebar-content { padding: 20px; display: flex; flex-direction: column; flex: 1; }
+
+        .upload-box { border: 2px dashed var(--border-color); border-radius: 10px; padding: 20px; text-align: center; margin-bottom: 20px; cursor: pointer; transition: 0.2s; }
+        .upload-box:hover { border-color: var(--iste-red); background-color: rgba(190, 18, 60, 0.05); }
+        .upload-box i { font-size: 35px; color: var(--text-color); margin-bottom: 10px; opacity: 0.7; }
+        #pdf-upload { display: none; }
+        
+        .btn { padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-bottom: 15px; color: white; transition: 0.2s; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+        .btn-primary { background-color: var(--iste-red); }
+        .btn-secondary { background-color: transparent; border: 1px solid var(--border-color); color: var(--text-color); }
+        .btn-secondary:hover { background-color: var(--border-color); }
+        
+        .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+
+        /* Ana İçerik Alanı */
+        .main-content { flex: 1; display: flex; flex-direction: column; position: relative; }
+        
+        .header { padding: 15px 30px; background-color: var(--panel-bg); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .status-badge { background-color: rgba(16, 185, 129, 0.1); color: var(--muhammed-color); padding: 6px 15px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid rgba(16, 185, 129, 0.2); }
+
+        .chat-container { flex: 1; padding: 30px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+        .message-wrapper { display: flex; flex-direction: column; gap: 15px; animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .user-question { align-self: flex-end; background-color: var(--border-color); color: var(--text-color); padding: 15px 25px; border-radius: 20px 20px 0 20px; max-width: 80%; font-weight: 500; border: 1px solid var(--border-color); }
+
+        .arena { display: flex; gap: 20px; width: 100%; }
+        .model-card { flex: 1; background-color: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; position: relative; }
+        .model-card.champion { border: 1px solid var(--muhammed-color); box-shadow: 0 0 15px rgba(16, 185, 129, 0.1); }
+        
+        .model-header { display: flex; align-items: center; justify-content: space-between; font-weight: 600; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        .llama-header { color: var(--text-color); opacity: 0.8; }
+        .muhammed-header { color: var(--muhammed-color); }
+        
+        .answer-text { font-size: 14px; line-height: 1.7; white-space: pre-wrap; color: var(--text-color); opacity: 0.9; }
+
+        /* Kaydet Butonu */
+        .save-btn { background: transparent; border: 1px solid var(--border-color); color: var(--text-color); border-radius: 5px; padding: 4px 10px; cursor: pointer; font-size: 12px; transition: 0.2s; opacity: 0.7; }
+        .save-btn:hover { background: #eab308; color: white; border-color: #eab308; opacity: 1; }
+
+        /* Sağ Panel (Geçmiş ve Favoriler) */
+        .right-sidebar { width: 320px; background-color: var(--panel-bg); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .right-header { padding: 15px 20px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+        
+        /* Yeni: Hafıza Konteyneri */
+        .history-container { padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--border-color); max-height: 40vh; }
+        .history-card { background: var(--bg-color); border-left: 3px solid #3b82f6; border-radius: 6px; padding: 12px; font-size: 12px; animation: fadeIn 0.3s ease-out; }
+        .history-q { color: #94a3b8; font-weight: 600; margin-bottom: 4px; }
+        .history-a { color: var(--text-color); opacity: 0.8; }
+
+        .favorites-container { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .fav-card { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; font-size: 12px; position: relative; animation: fadeIn 0.3s ease-out; }
+        .fav-card strong { color: var(--muhammed-color); display: block; margin-bottom: 8px; font-size: 13px; }
+        .fav-del-btn { position: absolute; top: 12px; right: 12px; color: var(--iste-red); background: none; border: none; cursor: pointer; opacity: 0.7; transition: 0.2s; }
+        .fav-del-btn:hover { opacity: 1; transform: scale(1.1); }
+        .right-footer { padding: 20px; border-top: 1px solid var(--border-color); }
+
+        .quick-actions { display: flex; gap: 10px; padding: 15px 30px 0 30px; background-color: var(--panel-bg); border-top: 1px solid var(--border-color); }
+        .action-btn { background-color: var(--border-color); color: var(--text-color); border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; transition: 0.2s; opacity: 0.8; }
+        .action-btn:hover { opacity: 1; transform: translateY(-2px); }
+        .action-btn.green { background-color: var(--muhammed-color); color: white; opacity: 1; }
+        .action-btn.green:hover { background-color: #059669; }
+
+        .input-area { padding: 15px 30px 20px 30px; background-color: var(--panel-bg); }
+        .input-box { display: flex; gap: 15px; }
+        .input-box input { flex: 1; padding: 15px 20px; border-radius: 10px; border: 1px solid var(--border-color); background-color: var(--bg-color); color: var(--text-color); font-size: 14px; outline: none; }
+        .input-box input:focus { border-color: var(--iste-red); }
+        .input-box button { width: 50px; height: 50px; border-radius: 10px; background-color: var(--iste-red); color: white; border: none; cursor: pointer; font-size: 18px; transition: 0.2s; }
+        .input-box button:hover { background-color: var(--iste-red-hover); transform: scale(1.05); }
+
+        .loading { display: none; text-align: center; color: var(--text-color); font-size: 14px; opacity: 0.7; padding: 10px 0; }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-area">
+            <h1>İSTE</h1>
+            <p>AKADEMİK YZ TEST PANELİ</p>
+        </div>
+
+        <div class="sidebar-content">
+            <label class="upload-box" for="pdf-upload">
+                <i class="fa-solid fa-file-lines"></i>
+                <p id="file-name" style="font-size: 14px; margin-top: 10px;">PDF Yükle</p>
+                <input type="file" id="pdf-upload" accept=".pdf" onchange="updateFileName()">
+            </label>
+            
+            <button class="btn btn-primary" onclick="uploadPDF()">
+                <i class="fa-solid fa-microchip"></i> PDF Analiz Et
+            </button>
+
+            <div id="upload-status" style="font-size: 12px; text-align: center; margin-bottom: 20px;"></div>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary" onclick="clearChat()">
+                    <i class="fa-solid fa-broom"></i> Ekranı Temizle
+                </button>
+                <button class="btn btn-secondary" onclick="toggleTheme()">
+                    <i class="fa-solid fa-moon"></i> Tema Değiştir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h3 style="font-weight: 500; font-size: 16px;">A/B Model Karşılaştırma Ekranı</h3>
+            <div class="status-badge"><i class="fa-solid fa-bolt"></i> Kafes Dövüşüne Hazır</div>
+        </div>
+
+        <div class="chat-container" id="chat-container">
+            <div class="message-wrapper">
+                <div class="model-card" style="width: 100%; border-left: 4px solid var(--iste-red);">
+                    <h3 style="margin-bottom: 10px;">Sisteme Hoş Geldiniz!</h3>
+                    <p style="font-size: 14px; opacity: 0.8;">Bu arayüz, standart Llama 3.2 modeli ile sizin özel olarak eğittiğiniz <strong>Muhammed-v4</strong> modelini kıyaslamak için tasarlanmıştır. Model son 4 sorunuzu hafızasında tutarak kesintisiz sohbet imkanı sunar.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading-indicator">
+            <i class="fa-solid fa-circle-notch fa-spin"></i> Modeller yanıt üretiyor, lütfen bekleyin...
+        </div>
+
+        <div class="quick-actions">
+            <button class="action-btn" onclick="quickAsk('Bu belgenin ana konusunu genel bir şekilde özetle.')">
+                <i class="fa-solid fa-align-left"></i> Genel Özet
+            </button>
+            <button class="action-btn" onclick="quickAsk('Bu belgedeki en önemli anahtar kelimeleri listele.')">
+                <i class="fa-solid fa-key"></i> Anahtar Kelimeler
+            </button>
+            <button class="action-btn green" onclick="quickAsk('Bu belgeye dayanarak zor seviyede çoktan seçmeli 3 adet test sorusu hazırla.')">
+                <i class="fa-solid fa-graduation-cap"></i> Sınav Hazırla
+            </button>
+        </div>
+
+        <div class="input-area">
+            <div class="input-box">
+                <input type="text" id="question-input" placeholder="Modellere bir soru sorun..." onkeypress="handleKeyPress(event)">
+                <button onclick="askQuestion()"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="right-sidebar">
+        <div class="right-header" style="color: #3b82f6;">
+            <i class="fa-solid fa-history"></i> Sohbet Geçmişi (Hafıza)
+        </div>
+        <div class="history-container" id="history-container">
+            <p style="text-align: center; font-size: 12px; opacity: 0.5; margin-top: 10px;">Henüz hafıza oluşmadı.</p>
+        </div>
+
+        <div class="right-header" style="border-top: none; color: #eab308;">
+            <i class="fa-solid fa-star"></i> Favori Yanıtlar
+        </div>
+        <div class="favorites-container" id="favorites-container">
+            <p id="empty-fav-msg" style="text-align: center; font-size: 13px; opacity: 0.5; margin-top: 20px;">Kaydedilmiş not yok.</p>
+        </div>
+        <div class="right-footer">
+            <button class="btn btn-secondary" onclick="downloadFavorites()" style="margin-bottom: 0;">
+                <i class="fa-solid fa-download"></i> Notları İndir (.txt)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let favorites = [];
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        }
+
+        function updateFileName() {
+            const fileInput = document.getElementById('pdf-upload');
+            const fileNameDisplay = document.getElementById('file-name');
+            if (fileInput.files.length > 0) fileNameDisplay.innerText = fileInput.files[0].name;
+        }
+
+        function clearChat() {
+            document.getElementById('chat-container').innerHTML = '';
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') askQuestion();
+        }
+
+        function quickAsk(promptText) {
+            document.getElementById('question-input').value = promptText;
+            askQuestion();
+        }
+
+        // --- FAVORİ SİSTEMİ ---
+        function saveToFavorites(modelName, buttonElement) {
+            const answerText = buttonElement.closest('.model-card').querySelector('.answer-text').innerText;
+            favorites.push({ model: modelName, text: answerText });
+            renderFavorites();
+            
+            buttonElement.innerHTML = '<i class="fa-solid fa-check"></i> Kaydedildi';
+            buttonElement.style.color = '#eab308';
+            buttonElement.style.borderColor = '#eab308';
+            setTimeout(() => {
+                buttonElement.innerHTML = '<i class="fa-solid fa-star"></i> Kaydet';
+                buttonElement.style.color = '';
+                buttonElement.style.borderColor = '';
+            }, 2000);
+        }
+
+        function removeFavorite(index) {
+            favorites.splice(index, 1);
+            renderFavorites();
+        }
+
+        function renderFavorites() {
+            const container = document.getElementById('favorites-container');
+            if (favorites.length === 0) {
+                container.innerHTML = '<p id="empty-fav-msg" style="text-align: center; font-size: 13px; opacity: 0.5; margin-top: 20px;">Kaydedilmiş not yok.</p>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            favorites.forEach((fav, index) => {
+                const preview = fav.text.length > 100 ? fav.text.substring(0, 100) + "..." : fav.text;
+                container.innerHTML += `
+                    <div class="fav-card">
+                        <strong><i class="fa-solid fa-robot"></i> ${fav.model}</strong>
+                        <p style="opacity: 0.8;">${preview}</p>
+                        <button class="fav-del-btn" onclick="removeFavorite(${index})"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                `;
+            });
+        }
+
+        function downloadFavorites() {
+            if (favorites.length === 0) {
+                alert('İndirilecek favori yanıt bulunamadı!');
+                return;
+            }
+
+            let content = "=== İSTE YZ FAVORİ YANITLAR ===\n\n";
+            favorites.forEach((fav, index) => {
+                content += `[${index + 1}] MODEL: ${fav.model}\n`;
+                content += `YANIT:\n${fav.text}\n`;
+                content += `\n--------------------------------------------------\n\n`;
+            });
+
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'İSTE_YZ_Favori_Notlar.txt';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // --- API İSTEKLERİ ---
+        async function uploadPDF() {
+            const fileInput = document.getElementById('pdf-upload');
+            const statusDiv = document.getElementById('upload-status');
+            
+            if (fileInput.files.length === 0) {
+                statusDiv.innerText = "❌ Lütfen önce bir PDF seçin!";
+                statusDiv.style.color = "var(--iste-red)";
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("dosya", fileInput.files[0]);
+
+            statusDiv.innerText = "⏳ PDF Analiz Ediliyor...";
+            statusDiv.style.color = "var(--text-color)";
+
+            try {
+                const response = await fetch('/ogren', { method: 'POST', body: formData });
+                const result = await response.json();
+
+                if (result.durum === "başarılı") {
+                    statusDiv.innerHTML = '<span style="background:var(--iste-red); color:white; padding:5px 15px; border-radius:5px;"><i class="fa-solid fa-check"></i> PDF Analiz Edildi</span>';
+                    // YENİ: Analiz başarılıysa hafıza panelini temizle
+                    document.getElementById('history-container').innerHTML = '<p style="text-align: center; font-size: 12px; opacity: 0.5; margin-top: 10px;">Hafıza yeni dosya için temizlendi.</p>';
+                } else {
+                    statusDiv.innerText = "❌ Hata: " + result.mesaj;
+                }
+            } catch (error) {
+                statusDiv.innerText = "❌ Sunucuya bağlanılamadı.";
+            }
+        }
+
+        async function askQuestion() {
+            const inputField = document.getElementById('question-input');
+            const question = inputField.value.trim();
+            if (!question) return;
+
+            const chatContainer = document.getElementById('chat-container');
+            const loading = document.getElementById('loading-indicator');
+
+            chatContainer.innerHTML += `<div class="message-wrapper"><div class="user-question">${question}</div></div>`;
+            inputField.value = '';
+            loading.style.display = 'block';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            try {
+                const response = await fetch('/sor', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ soru_metni: question })
+                });
+                const result = await response.json();
+
+                chatContainer.innerHTML += `
+                    <div class="message-wrapper">
+                        <div class="arena">
+                            <div class="model-card">
+                                <div class="model-header llama-header">
+                                    <span><i class="fa-solid fa-robot"></i> Llama 3.2</span>
+                                    <button class="save-btn" onclick="saveToFavorites('Llama 3.2', this)"><i class="fa-solid fa-star"></i> Kaydet</button>
+                                </div>
+                                <div class="answer-text">${result.standart_cevap || "Yanıt alınamadı."}</div>
+                            </div>
+                            
+                            <div class="model-card champion">
+                                <div class="model-header muhammed-header">
+                                    <span>
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> Muhammed-v4
+                                        <span style="font-size:10px; background: rgba(16, 185, 129, 0.2); padding: 3px 6px; border-radius: 10px; margin-left:5px;"><i class="fa-solid fa-star"></i> Özel Model</span>
+                                    </span>
+                                    <button class="save-btn" onclick="saveToFavorites('Muhammed-v4', this)"><i class="fa-solid fa-star"></i> Kaydet</button>
+                                </div>
+                                <div class="answer-text">${result.muhammed_cevap || "Yanıt alınamadı."}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // YENİ: Gelen Geçmiş(Hafıza) Verisini Sağ Panele Yazdırma
+                const histPanel = document.getElementById('history-container');
+                histPanel.innerHTML = ''; 
+                
+                if(result.gecmis && result.gecmis.length > 0) {
+                    result.gecmis.forEach(item => {
+                        histPanel.innerHTML += `
+                            <div class="history-card">
+                                <div class="history-q">S: ${item.soru}</div>
+                                <div class="history-a">C: ${item.cevap.substring(0, 50)}...</div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    histPanel.innerHTML = '<p style="text-align: center; font-size: 12px; opacity: 0.5; margin-top: 10px;">Henüz hafıza oluşmadı.</p>';
+                }
+
+            } catch (error) {
+                chatContainer.innerHTML += `<div class="message-wrapper"><div class="model-card"><div class="answer-text" style="color: var(--iste-red);">Hata oluştu. Python API çalışıyor mu?</div></div></div>`;
+            }
+
+            loading.style.display = 'none';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+    </script>
+</body>
+</html>
